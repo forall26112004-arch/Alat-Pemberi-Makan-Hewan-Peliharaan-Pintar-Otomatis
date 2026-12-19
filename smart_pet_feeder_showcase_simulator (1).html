@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Pet Feeder — Pemberi Pakan Otomatis Terjadwal</title>
+  <style>
+    /* Reset & Tema Warna Eksplisit (Dark Mode Elegan) */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0f172a;
+      --bg-soft: #111827;
+      --card: #1e293b;
+      --card-hover: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --radius: 16px;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: rgba(15, 23, 42, 0.94);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--emerald), #0d9488);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-links a {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .nav-links a:hover {
+      background-color: var(--card);
+      color: var(--emerald);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 40px 0 36px;
+      text-align: center;
+      background: radial-gradient(circle at top, rgba(16, 185, 129, 0.14), transparent 60%);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 4.5vw, 3rem);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      max-width: 780px;
+      margin: 0 auto 14px;
+    }
+
+    .hero h1 span {
+      color: var(--emerald);
+    }
+
+    .hero p {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      max-width: 650px;
+      margin: 0 auto 24px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s, background-color 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background-color: var(--emerald);
+      color: #022c22;
+    }
+
+    .btn-primary:hover {
+      background-color: #34d399;
+    }
+
+    .btn-secondary {
+      background-color: var(--card);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--card-hover);
+      border-color: var(--emerald);
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      border-radius: 10px;
+    }
+
+    /* Section */
+    section {
+      padding: 36px 0;
+      border-top: 1px solid rgba(51, 65, 85, 0.65);
+    }
+
+    .section-head {
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.35rem, 3vw, 1.9rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .section-head p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Cards & Grids (Mobile-first 1 col, Desktop 2 col) */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .grid-2 {
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+      }
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      .section-head-row {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+    }
+
+    .card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .badge-emerald {
+      background-color: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .badge-blue {
+      background-color: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.35);
+    }
+
+    /* SVG Diagram Responsive Container */
+    .svg-box {
+      width: 100%;
+      background-color: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      height: auto;
+      max-width: 420px;
+      display: block;
+    }
+
+    .servo-arm {
+      transform-origin: 215px 158px;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .servo-arm.open {
+      transform: rotate(-78deg);
+    }
+
+    .pulse-ring {
+      animation: pulseWave 1.8s infinite;
+    }
+
+    @keyframes pulseWave {
+      0% { opacity: 0.75; transform: scaleY(0.85); }
+      50% { opacity: 0.25; transform: scaleY(1.08); }
+      100% { opacity: 0; transform: scaleY(1.25); }
+    }
+
+    @keyframes dropPellet {
+      0% { transform: translate(0, 0); opacity: 1; }
+      35% { transform: translate(35px, 32px); opacity: 1; }
+      75% { transform: translate(92px, 84px); opacity: 1; }
+      100% { transform: translate(112px, 128px); opacity: 0; }
+    }
+
+    .pellet-fall {
+      animation: dropPellet 0.85s ease-in forwards;
+    }
+
+    /* Slider */
+    .control-box {
+      margin-top: 14px;
+      background-color: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* LCD 16x2 I2C */
+    .lcd-bezel {
+      background-color: #020617;
+      border: 2px solid #475569;
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .lcd-screen {
+      background: linear-gradient(145deg, #9ac431 0%, #7ea522 100%);
+      color: #162404;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 800;
+      font-size: clamp(0.95rem, 3.6vw, 1.35rem);
+      letter-spacing: 0.08em;
+      padding: 12px 10px;
+      border-radius: 8px;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.35), 0 0 14px rgba(132, 204, 22, 0.25);
+      white-space: pre;
+      overflow-x: auto;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    /* 4 Virtual Push Buttons */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .hw-btn {
+      background-color: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 12px;
+      padding: 10px 4px;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .hw-btn:hover {
+      background-color: #1e293b;
+    }
+
+    .hw-btn:active {
+      transform: scale(0.94);
+    }
+
+    .cap {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border-bottom: 3px solid rgba(0, 0, 0, 0.45);
+    }
+
+    .cap-amber { background-color: var(--amber); }
+    .cap-blue { background-color: var(--blue); }
+    .cap-emerald { background-color: var(--emerald); }
+
+    .hw-btn-name {
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .hw-btn-sub {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+
+    /* Serial Monitor */
+    .serial-box {
+      margin-top: 14px;
+      background-color: #020617;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .serial-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .serial-log {
+      height: 118px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      color: #34d399;
+      background-color: rgba(15, 23, 42, 0.6);
+      border-radius: 8px;
+      padding: 8px 10px;
+      line-height: 1.5;
+    }
+
+    /* Spec Card Tag */
+    .spec-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background-color: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+    }
+
+    .spec-tag.blue {
+      background-color: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+    }
+
+    .card p.desc {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Preset Strip */
+    .preset-strip {
+      margin-top: 16px;
+      background-color: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .pill.active {
+      background-color: var(--emerald);
+      color: #022c22;
+      border-color: var(--emerald);
+    }
+
+    /* BOM Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 300px;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    td.num, th.num {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    td.center, th.center {
+      text-align: center;
+    }
+
+    tfoot td {
+      font-weight: 800;
+      background-color: rgba(15, 23, 42, 0.7);
+      border-bottom: none;
+      color: #6ee7b7;
+    }
+
+    /* Profit Calculator */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .kpi-box {
+      background-color: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .kpi-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #6ee7b7;
+      margin-top: 2px;
+    }
+
+    .kpi-total {
+      margin-top: 10px;
+      background-color: #020617;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .kpi-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .kpi-row.big {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--emerald);
+    }
+
+    /* List */
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-top: 10px;
+    }
+
+    .check-list li {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .check-dot {
+      color: var(--emerald);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    footer {
+      padding: 24px 0;
+      border-top: 1px solid var(--border);
+      background-color: #020617;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Tambahan untuk Alur Try-Before-You-Buy & Order WhatsApp */
+    .wa-btn {
+      background-color: #16a34a;
+      color: #ffffff;
+      border: 1px solid #22c55e;
+      width: 100%;
+      padding: 13px 18px;
+      font-size: 0.95rem;
+    }
+
+    .wa-btn:hover {
+      background-color: #15803d;
+    }
+
+    .pkg-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .pkg-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .pkg-card {
+      background-color: rgba(15, 23, 42, 0.75);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s;
+      text-align: left;
+    }
+
+    .pkg-card:hover {
+      border-color: #64748b;
+    }
+
+    .pkg-card.active {
+      border-color: var(--emerald);
+      background-color: rgba(16, 185, 129, 0.1);
+    }
+
+    .pkg-price {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #6ee7b7;
+      margin: 4px 0;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .input-ctrl, .select-ctrl {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: #0f172a;
+      color: var(--text);
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .input-ctrl:focus, .select-ctrl:focus {
+      border-color: var(--emerald);
+    }
+
+    .summary-list {
+      background-color: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+      margin: 12px 0;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px dashed rgba(51, 65, 85, 0.8);
+      padding-bottom: 5px;
+    }
+
+    .summary-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .faq-item {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .faq-item summary {
+      padding: 14px 16px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-item summary::after {
+      content: '+';
+      font-size: 1.1rem;
+      color: var(--emerald);
+      font-weight: 800;
+    }
+
+    .faq-item[open] summary::after {
+      content: '−';
+    }
+
+    .faq-body {
+      padding: 0 16px 14px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(51, 65, 85, 0.6);
+      padding-top: 10px;
+    }
+
+    .dosen-toggle {
+      width: 100%;
+      background-color: var(--card);
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dosen-toggle:hover {
+      border-color: var(--emerald);
+      color: var(--text);
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header>
+    <div class="container nav-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#022c22" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15 15"></polyline>
+          </svg>
+        </div>
+        <span>Smart Pet Feeder</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#simulasi">Simulasi</a>
+        <a href="#paket">Paket & Pesan</a>
+        <a href="#spesifikasi">Spesifikasi</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <div class="hero">
+    <div class="container">
+      <h1>Smart Pet Feeder — <span>Pemberi Pakan Otomatis Terjadwal</span></h1>
+      <p>
+        Solusi cerdas dan terjangkau bagi pemilik hewan peliharaan yang sibuk. Menjaga jadwal makan tetap akurat dan porsi konsisten setiap hari menggunakan Arduino Uno R3, sensor jarak ultrasonik 16 cm, dan mekanisme katup anti-macet.
+      </p>
+      <div class="btn-row">
+        <a href="#simulasi" class="btn btn-primary">▶ Coba Simulasi</a>
+        <a href="#paket" class="btn btn-secondary">Paket & Pesan WA</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simulator Section -->
+  <section id="simulasi">
+    <div class="container">
+      <div class="section-head section-head-row">
+        <div>
+          <h2>Simulator Interaktif Alat</h2>
+          <p>Uji langsung katup servo SG90, pembacaan sensor ultrasonik wadah 16 cm, dan menu LCD 16x2.</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button id="toggleSoundBtn" class="btn btn-secondary btn-sm" onclick="toggleSound()">
+            <span id="soundIcon">🔊</span> <span id="soundLabel">Buzzer: Aktif</span>
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="refillFood()">Isi Ulang 100%</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Diagram Penampang Stoples 16 cm -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Penampang Stoples 16 cm</span>
+            <span id="servoStateBadge" class="badge">Katup: TERTUTUP (0°)</span>
+          </div>
+
+          <div class="svg-box">
+            <svg viewBox="0 0 420 340" xmlns="http://www.w3.org/2000/svg">
+              <line x1="20" y1="312" x2="400" y2="312" stroke="#475569" stroke-width="2" stroke-dasharray="6 4" />
+
+              <!-- Garis Tinggi 16 cm -->
+              <line x1="46" y1="56" x2="46" y2="256" stroke="#94a3b8" stroke-width="1.5" />
+              <line x1="41" y1="56" x2="51" y2="56" stroke="#94a3b8" stroke-width="1.5" />
+              <line x1="41" y1="256" x2="51" y2="256" stroke="#94a3b8" stroke-width="1.5" />
+              <text x="16" y="160" fill="#cbd5e1" font-size="11" font-weight="700" transform="rotate(-90 22 160)">Tinggi 16 cm</text>
+
+              <!-- Tutup Stoples Hijau -->
+              <rect x="64" y="36" width="154" height="22" rx="8" fill="#16a34a" stroke="#4ade80" stroke-width="1.5" />
+              <rect x="58" y="48" width="166" height="10" rx="5" fill="#22c55e" stroke="#15803d" stroke-width="1.5" />
+
+              <!-- Sensor HC-SR04 -->
+              <rect x="115" y="28" width="52" height="14" rx="3" fill="#2563eb" stroke="#93c5fd" stroke-width="1.2" />
+              <circle cx="127" cy="58" r="7" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.5" />
+              <circle cx="155" cy="58" r="7" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.5" />
+              <text x="141" y="20" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="700">HC-SR04</text>
+
+              <!-- Gelombang Ultrasonik -->
+              <g class="pulse-ring">
+                <path d="M 122 72 Q 141 80 160 72" fill="none" stroke="#38bdf8" stroke-width="2" />
+                <path d="M 116 84 Q 141 94 166 84" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 2" />
+              </g>
+
+              <!-- Bodi Stoples -->
+              <rect x="70" y="58" width="142" height="198" rx="14" fill="rgba(16, 185, 129, 0.14)" stroke="#10b981" stroke-width="2.5" />
+
+              <defs>
+                <clipPath id="jarClip">
+                  <rect x="72" y="60" width="138" height="194" rx="12" />
+                </clipPath>
+              </defs>
+
+              <!-- Isi Pakan Dinamis -->
+              <g clip-path="url(#jarClip)">
+                <rect id="foodFillRect" x="70" y="138" width="142" height="118" fill="#d97706" fill-opacity="0.9" />
+                <g id="pelletTexture" fill="#78350f" fill-opacity="0.55">
+                  <circle cx="90" cy="215" r="4" /><circle cx="106" cy="222" r="4" /><circle cx="122" cy="212" r="4" />
+                  <circle cx="140" cy="224" r="4" /><circle cx="158" cy="216" r="4" /><circle cx="176" cy="225" r="4" />
+                  <circle cx="95" cy="195" r="4" /><circle cx="115" cy="198" r="4" /><circle cx="135" cy="190" r="4" />
+                  <circle cx="155" cy="200" r="4" /><circle cx="175" cy="192" r="4" /><circle cx="192" cy="202" r="4" />
+                  <circle cx="102" cy="175" r="4" /><circle cx="126" cy="170" r="4" /><circle cx="148" cy="178" r="4" />
+                </g>
+
+                <!-- Bidang Miring ~40° -->
+                <polygon points="70,188 212,256 70,256" fill="#475569" stroke="#94a3b8" stroke-width="1.5" />
+                <text x="80" y="242" fill="#f8fafc" font-size="10" font-weight="700">Bidang Miring ~40°</text>
+              </g>
+
+              <!-- Lubang Samping Bawah 4x4 cm -->
+              <rect x="206" y="196" width="10" height="44" rx="2" fill="#0f172a" stroke="#34d399" stroke-width="1.5" />
+
+              <!-- Seluncuran Botol Plastik U (~40°) -->
+              <path d="M 212 206 L 315 268 L 306 284 L 208 228 Z" fill="rgba(56, 189, 248, 0.25)" stroke="#38bdf8" stroke-width="2" />
+              <text x="275" y="232" fill="#7dd3fc" font-size="10" font-weight="700">Seluncur U (~40°)</text>
+
+              <!-- Motor Servo SG90 -->
+              <rect x="208" y="138" width="24" height="42" rx="4" fill="#2563eb" stroke="#93c5fd" stroke-width="1.5" />
+              <circle cx="215" cy="158" r="6" fill="#f8fafc" stroke="#1e3a8a" stroke-width="1.5" />
+              <text x="240" y="152" fill="#93c5fd" font-size="10" font-weight="700">Servo SG90</text>
+              <text x="240" y="164" fill="#94a3b8" font-size="9">Wiper Gate</text>
+
+              <!-- Daun Katup Mika (Animasi 0°-90°) -->
+              <g id="servoArm" class="servo-arm">
+                <rect x="211" y="155" width="9" height="84" rx="3" fill="#e2e8f0" fill-opacity="0.92" stroke="#10b981" stroke-width="2" />
+                <circle cx="215" cy="158" r="3" fill="#059669" />
+              </g>
+
+              <!-- Container Butiran Pakan Jatuh -->
+              <g id="fallingPellets"></g>
+
+              <!-- Mangkuk Pakan -->
+              <path d="M 288 286 L 372 286 L 362 312 L 298 312 Z" fill="#334155" stroke="#94a3b8" stroke-width="2" />
+              <ellipse cx="330" cy="286" rx="42" ry="7" fill="#475569" stroke="#94a3b8" stroke-width="1.5" />
+              <ellipse cx="330" cy="285" rx="28" ry="4.5" fill="#d97706" />
+              <text x="330" y="330" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">Mangkuk Pakan</text>
+
+              <!-- Label Jarak Sensor -->
+              <text id="svgJarakText" x="141" y="114" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="700">Jarak: 6.9 cm</text>
+            </svg>
+          </div>
+
+          <div class="control-box">
+            <div class="control-label">
+              <span><strong>Level Pakan</strong> (Wadah 16 cm)</span>
+              <span class="mono" style="color:#6ee7b7; font-weight:800;"><span id="sliderVal">70</span>% (<span id="sliderDist">6.9</span> cm)</span>
+            </div>
+            <input id="foodSlider" type="range" min="0" max="100" value="70" oninput="onSliderChange(this.value)" />
+            <div class="scale-labels mono">
+              <span>0% (16.0 cm)</span>
+              <span>100% (3.0 cm)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel Kontrol Virtual (LCD + 4 Tombol + Serial) -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Panel Kontrol Virtual (LCD 16x2 I2C)</span>
+            <span id="menuBadge" class="badge badge-emerald">MODE: NORMAL</span>
+          </div>
+
+          <div class="lcd-bezel">
+            <div class="lcd-screen">
+              <div id="lcdLine0">00:00:00    70%</div>
+              <div id="lcdLine1">SDG 1:07:00 2:18</div>
+            </div>
+          </div>
+
+          <div class="btn-grid">
+            <button class="hw-btn" onclick="pressButton('SET')">
+              <span class="cap cap-amber"></span>
+              <span class="hw-btn-name">SET</span>
+              <span class="hw-btn-sub">Menu</span>
+            </button>
+            <button class="hw-btn" onclick="pressButton('UP')">
+              <span class="cap cap-blue"></span>
+              <span class="hw-btn-name">UP</span>
+              <span class="hw-btn-sub">+ Nilai</span>
+            </button>
+            <button class="hw-btn" onclick="pressButton('DOWN')">
+              <span class="cap cap-blue"></span>
+              <span class="hw-btn-name">DOWN</span>
+              <span class="hw-btn-sub">- Nilai</span>
+            </button>
+            <button class="hw-btn" onclick="pressButton('FEED')">
+              <span class="cap cap-emerald"></span>
+              <span class="hw-btn-name">FEED/OK</span>
+              <span class="hw-btn-sub">Pakan</span>
+            </button>
+          </div>
+
+          <p style="font-size:0.78rem; color:var(--text-muted); margin-top:10px;">
+            Tekan <strong style="color:#6ee7b7;">FEED/OK</strong> untuk memberi pakan manual. Tekan <strong style="color:#fbbf24;">SET</strong> untuk masuk menu Jam RTC, Jadwal 1, Jadwal 2, dan Porsi.
+          </p>
+
+          <div class="serial-box">
+            <div class="serial-head">
+              <span class="mono">● Serial Monitor (9600 baud)</span>
+              <button class="btn btn-secondary btn-sm" style="padding:3px 8px; font-size:0.7rem;" onclick="clearSerial()">Bersihkan</button>
+            </div>
+            <div id="serialLog" class="serial-log">
+              <div>[SYS] Smart Pet Feeder siap. Kalibrasi wadah: 16.0 cm</div>
+              <div>[SYS] Preset aktif: SEDANG (1300 ms)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estimasi Kebutuhan Anabul -->
+      <div class="card" style="margin-top:18px;">
+        <div class="card-header">
+          <span class="card-title">Estimasi Kebutuhan Anabul & Durasi Refill</span>
+          <span class="badge badge-blue">Rekomendasi Otomatis</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="form-row" style="margin-top:0;">
+              <div>
+                <label style="font-size:0.78rem; color:var(--text-muted); display:block; margin-bottom:4px;">Jumlah Kucing / Anjing</label>
+                <select id="petCount" class="select-ctrl" onchange="updatePetEstimate()">
+                  <option value="1" selected>1 ekor</option>
+                  <option value="2">2 ekor</option>
+                  <option value="3">3 ekor</option>
+                  <option value="4">4 ekor</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.78rem; color:var(--text-muted); display:block; margin-bottom:4px;">Frekuensi Makan / Hari</label>
+                <select id="feedFreq" class="select-ctrl" onchange="updatePetEstimate()">
+                  <option value="2" selected>2x sehari</option>
+                  <option value="3">3x sehari</option>
+                  <option value="4">4x sehari</option>
+                </select>
+              </div>
+            </div>
+            <p style="font-size:0.75rem; color:var(--text-muted); margin-top:8px;">
+              *Perhitungan estimasi untuk kapasitas wadah stoples ±2 liter (tinggi 16 cm, ~800 g pelet kering).
+            </p>
+          </div>
+          <div class="kpi-grid" style="margin-top:0;">
+            <div class="kpi-box">
+              <div class="kpi-label">Estimasi Tahan Refill</div>
+              <div id="refillDays" class="kpi-val mono">±6–7 hari</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Rekomendasi Porsi</div>
+              <div id="recPreset" class="kpi-val" style="color:#93c5fd; font-size:0.95rem;">SEDANG (1.3s)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Paket & Order WhatsApp Section -->
+  <section id="paket">
+    <div class="container">
+      <div class="section-head">
+        <h2>Konfigurasi Paket & Pesan via WhatsApp</h2>
+        <p>Semua setelan dari simulator di atas otomatis tersalin ke ringkasan pesananmu.</p>
+      </div>
+
+      <div class="grid-2">
+        <!-- Pilihan Paket -->
+        <div class="card">
+          <div class="card-title">1. Pilih Varian Paket</div>
+          <div class="pkg-grid">
+            <button type="button" id="pkgStandard" class="pkg-card active" onclick="selectPackage('Standard')">
+              <span class="badge badge-emerald">Paling Populer</span>
+              <div class="card-title" style="margin-top:8px;">Paket Standard</div>
+              <div class="pkg-price mono">Rp 325.000</div>
+              <p class="desc" style="margin-top:4px;">Unit lengkap siap pakai: Stoples 16 cm, panel kontrol LCD + 4 tombol, adaptor 5V 2A, & kalibrasi standar.</p>
+            </button>
+            <button type="button" id="pkgCustom" class="pkg-card" onclick="selectPackage('Custom / Pre-Order')">
+              <span class="badge badge-blue">Sesuai Request</span>
+              <div class="card-title" style="margin-top:8px;">Custom / Pre-Order</div>
+              <div class="pkg-price mono">Rp 385.000</div>
+              <p class="desc" style="margin-top:4px;">Bebas request warna wadah, kalibrasi ukuran pelet khusus, jadwal awal terpasang, & catatan tambahan.</p>
+            </button>
+          </div>
+          <div style="margin-top:12px;">
+            <label for="orderNote" style="font-size:0.78rem; color:var(--text-muted); display:block; margin-bottom:4px;">Catatan Tambahan (Opsional)</label>
+            <input id="orderNote" type="text" class="input-ctrl" placeholder="Contoh: Pelet ukuran kecil, kirim ke Yogyakarta..." oninput="updateOrderSummary()" />
+          </div>
+        </div>
+
+        <!-- Ringkasan & Tombol WhatsApp -->
+        <div class="card">
+          <div class="card-header" style="margin-bottom:6px;">
+            <span class="card-title">2. Ringkasan Setelan Pelanggan</span>
+            <span class="badge badge-emerald">Otomatis</span>
+          </div>
+          <div class="summary-list mono">
+            <div class="summary-item"><span style="color:var(--text-muted);">Paket:</span><strong id="sumPkg">Standard (Rp 325.000)</strong></div>
+            <div class="summary-item"><span style="color:var(--text-muted);">Jadwal 1:</span><strong id="sumJ1">07:00</strong></div>
+            <div class="summary-item"><span style="color:var(--text-muted);">Jadwal 2:</span><strong id="sumJ2">18:00</strong></div>
+            <div class="summary-item"><span style="color:var(--text-muted);">Mode Porsi:</span><strong id="sumPreset">SEDANG (1300 ms)</strong></div>
+            <div class="summary-item"><span style="color:var(--text-muted);">Anabul:</span><strong id="sumPet">1 ekor, 2x/hari</strong></div>
+            <div class="summary-item"><span style="color:var(--text-muted);">Catatan:</span><span id="sumNote" style="color:#cbd5e1; text-align:right;">-</span></div>
+          </div>
+          <a id="waOrderLink" href="https://wa.me/6282313975162" target="_blank" rel="noopener" class="btn wa-btn">
+            💬 Pesan / Konsultasi via WhatsApp
+          </a>
+          <p style="font-size:0.72rem; color:var(--text-muted); margin-top:8px; text-align:center;">
+            Terhubung ke WhatsApp: <span class="mono">082313975162</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Spesifikasi Teknis -->
+  <!-- FAQ Calon Pembeli -->
+  <section id="faq">
+    <div class="container">
+      <div class="section-head">
+        <h2>FAQ Singkat Calon Pembeli</h2>
+        <p>Pertanyaan yang sering diajukan sebelum memesan Smart Pet Feeder.</p>
+      </div>
+      <details class="faq-item">
+        <summary>Jenis pelet apa yang cocok digunakan?</summary>
+        <div class="faq-body">Cocok untuk pelet kering (*dry food*) kucing atau anjing ukuran kecil hingga sedang (diameter ±5–10 mm) agar mengalir lancar melewati lubang 4×4 cm dan seluncuran U tanpa tersangkut.</div>
+      </details>
+      <details class="faq-item">
+        <summary>Apakah jadwal tetap aman jika listrik padam?</summary>
+        <div class="faq-body">Modul RTC DS3231 dilengkapi baterai koin internal sehingga jam tetap akurat meski adaptor 5V 2A dicabut atau listrik padam. Saat listrik menyala kembali, jadwal otomatis berjalan normal.</div>
+      </details>
+      <details class="faq-item">
+        <summary>Bagaimana cara membersihkan wadah dan seluncuran?</summary>
+        <div class="faq-body">Cukup cabut daya USB, lepas konektor sensor HC-SR04/LCD bila perlu, lalu lap kering bagian dalam stoples dan seluncuran U secara berkala agar bebas minyak atau debu pelet.</div>
+      </details>
+      <details class="faq-item">
+        <summary>Apakah hasil simulasi sama persis dengan unit fisik?</summary>
+        <div class="faq-body">Simulasi di browser mencerminkan logika menu LCD 16x2, durasi porsi, dan mekanisme katup servo SG90 pada unit asli. Namun pada penggunaan aktual, jumlah gram pakan dan pembacaan sensor tetap dipengaruhi ukuran pelet, kemiringan seluncuran, serta kalibrasi fisik.</div>
+      </details>
+    </div>
+  </section>
+
+  <!-- Bagian Khusus Presentasi / Dosen (Tersembunyi Default) -->
+  <section id="kewirausahaan">
+    <div class="container">
+      <button type="button" class="dosen-toggle" onclick="toggleDosenSection()">
+        <span>📊 Data Kewirausahaan, HPP & Kalkulator Profit (Khusus Presentasi / Dosen)</span>
+        <span id="dosenArrow" class="mono">Tampilkan ▾</span>
+      </button>
+
+      <div id="dosenContent" class="hidden" style="margin-top:18px;">
+        <div class="section-head" style="margin-bottom:16px;">
+          <h2>Estimasi Harga, HPP & Nilai Kewirausahaan</h2>
+          <p>Rincian estimasi biaya produksi (BOM) dan kalkulator margin keuntungan bulanan.</p>
+        </div>
+        <div class="card">
+          <span class="spec-tag blue">USR</span>
+          <div class="card-title">Sensor HC-SR04 (16 cm)</div>
+          <p class="desc">Kalibrasi tinggi wadah 16.0 cm (kosong) hingga 3.0 cm (penuh) dengan filter Median + EMA.</p>
+        </div>
+        <div class="card">
+          <span class="spec-tag">SRV</span>
+          <div class="card-title">Motor Servo SG90</div>
+          <p class="desc">Mekanisme wiper gate 0°–90° di luar dinding stoples agar bebas beban vertikal dan anti-macet.</p>
+        </div>
+        <div class="card">
+          <span class="spec-tag blue">RTC</span>
+          <div class="card-title">RTC DS3231 + LCD 16x2 I2C</div>
+          <p class="desc">Waktu tetap akurat meski listrik padam berkat baterai koin internal, tampil jelas di LCD I2C.</p>
+        </div>
+        <div class="card">
+          <span class="spec-tag">IO</span>
+          <div class="card-title">4 Push Button & Buzzer</div>
+          <p class="desc">Tombol SET, UP, DOWN, FEED/OK dilengkapi bunyi konfirmasi buzzer aktif pada setiap aksi.</p>
+        </div>
+        <div class="card">
+          <span class="spec-tag blue">PWR</span>
+          <div class="card-title">Adaptor 5V 2A & Mekanik</div>
+          <p class="desc">Catu daya USB 5V 2A stabil. Stoples ±2L (16 cm), lubang 4×4 cm, bidang miring ~40°, seluncur U.</p>
+        </div>
+      </div>
+
+      <div class="preset-strip">
+        <div>
+          <strong style="color:#f8fafc;">4 Preset Porsi Pakan</strong>
+          <div style="font-size:0.8rem; color:#94a3b8;">Dapat diubah lewat menu tombol atau Serial Monitor.</div>
+        </div>
+        <div class="preset-pills mono">
+          <span class="pill">CPT: 700 ms</span>
+          <span class="pill active">SDG: 1300 ms</span>
+          <span class="pill">LMB: 2200 ms</span>
+          <span class="pill">CST: 600–4000 ms</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Nilai Kewirausahaan & Kalkulator Harga Jual -->
+  <section id="kewirausahaan">
+    <div class="container">
+      <div class="section-head">
+        <h2>Estimasi Harga, HPP & Nilai Kewirausahaan</h2>
+        <p>Rincian estimasi biaya produksi (BOM) dan kalkulator margin keuntungan bulanan.</p>
+      </div>
+
+      <div class="grid-2">
+        <!-- Tabel BOM -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Rincian Biaya Komponen (BOM)</span>
+            <span class="badge badge-blue">Estimasi</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Komponen</th>
+                  <th class="center">Qty</th>
+                  <th class="num">Estimasi Harga</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Arduino Uno R3</td><td class="center">1</td><td class="num mono">Rp 55.000</td></tr>
+                <tr><td>Sensor Ultrasonik HC-SR04</td><td class="center">1</td><td class="num mono">Rp 15.000</td></tr>
+                <tr><td>Motor Servo SG90 (9g)</td><td class="center">1</td><td class="num mono">Rp 18.000</td></tr>
+                <tr><td>Modul RTC DS3231 + Baterai</td><td class="center">1</td><td class="num mono">Rp 25.000</td></tr>
+                <tr><td>LCD 16x2 + Modul I2C</td><td class="center">1</td><td class="num mono">Rp 28.000</td></tr>
+                <tr><td>4 Push Button + Buzzer Aktif</td><td class="center">1 set</td><td class="num mono">Rp 8.000</td></tr>
+                <tr><td>Kabel Jumper, Timah & Soket</td><td class="center">1 set</td><td class="num mono">Rp 15.000</td></tr>
+                <tr><td>Stoples 16 cm (±2L) & Mangkuk</td><td class="center">1 set</td><td class="num mono">Rp 20.000</td></tr>
+                <tr><td>Adaptor USB 5V 2A + Kabel</td><td class="center">1 set</td><td class="num mono">Rp 25.000</td></tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td>Total Estimasi HPP / Unit</td>
+                  <td></td>
+                  <td class="num mono">Rp 209.000</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Kalkulator Profit -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Kalkulator Harga Jual & Profit</span>
+            <span class="badge badge-emerald">Interaktif</span>
+          </div>
+
+          <div class="control-box" style="margin-top:0;">
+            <div class="control-label">
+              <span>Harga Jual / Unit</span>
+              <span id="priceDisplay" class="mono" style="color:#6ee7b7; font-weight:800;">Rp 325.000</span>
+            </div>
+            <input id="priceSlider" type="range" min="220000" max="550000" step="5000" value="325000" oninput="updateCalculator()" />
+          </div>
+
+          <div class="control-box">
+            <div class="control-label">
+              <span>Target Penjualan / Bulan</span>
+              <span id="qtyDisplay" class="mono" style="color:#f8fafc; font-weight:800;">15 unit</span>
+            </div>
+            <input id="qtySlider" type="range" min="1" max="100" step="1" value="15" oninput="updateCalculator()" />
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">Laba Bersih / Unit</div>
+              <div id="profitUnit" class="kpi-val mono">Rp 116.000</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Margin / ROI</div>
+              <div id="marginPct" class="kpi-val mono" style="color:#93c5fd;">55.5%</div>
+            </div>
+          </div>
+
+          <div class="kpi-total">
+            <div class="kpi-row">
+              <span>Estimasi Omzet / Bulan</span>
+              <span id="monthlyRev" class="mono" style="color:#f8fafc;">Rp 4.875.000</span>
+            </div>
+            <div class="kpi-row big">
+              <span>Estimasi Laba / Bulan</span>
+              <span id="monthlyProfit" class="mono">Rp 1.740.000</span>
+            </div>
+          </div>
+          <p style="font-size:0.72rem; color:var(--text-muted); margin-top:10px;">
+            *Belum termasuk jasa rakit, casing akrilik/3D print opsional, dan ongkos kirim.
+          </p>
+        </div>
+      </div>
+
+      <!-- USP & Target Pasar -->
+      <div class="grid-2" style="margin-top:16px;">
+        <div class="card">
+          <div class="card-title">Nilai Jual Utama (USP)</div>
+          <ul class="check-list">
+            <li><span class="check-dot">✓</span><span><strong>Ekonomis:</strong> Lebih terjangkau dibanding dispenser pakan otomatis impor.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>Anti-Macet:</strong> Katup plastik wiper gate di luar stoples tidak memikul beban pakan vertikal.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>Jadwal Akurat:</strong> RTC DS3231 menjaga waktu tetap tepat saat listrik padam.</span></li>
+            <li><span class="check-dot">✓</span><span><strong>Mudah Dikembangkan:</strong> Bisa di-upgrade ke versi IoT (ESP32) atau casing akrilik.</span></li>
+          </ul>
+          <div class="card">
+            <div class="card-title">Target Pasar Potensial</div>
+            <ul class="check-list">
+              <li><span class="check-dot">•</span><span><strong>Pemilik Hewan Rumahan:</strong> Menjaga pola makan kucing/anjing tetap teratur.</span></li>
+              <li><span class="check-dot">•</span><span><strong>Pekerja & Mahasiswa:</strong> Praktis saat beraktivitas seharian di luar rumah.</span></li>
+              <li><span class="check-dot">•</span><span><strong>Pet Shop / Penitipan Kecil:</strong> Membantu efisiensi waktu pemberian pakan harian.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Deskripsi & Cara Kerja -->
+  <section id="deskripsi">
+    <div class="container">
+      <div class="section-head">
+        <h2>Deskripsi & Cara Kerja</h2>
+        <p>Panduan singkat pengoperasian harian, tombol fisik, dan perawatan alat.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">1. Jadwal Otomatis</div>
+          <p class="desc">Arduino membaca waktu dari RTC DS3231. Saat cocok dengan Jadwal 1 (07:00) atau Jadwal 2 (18:00), buzzer berbunyi dan servo membuka katup sesuai durasi preset.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">2. Fungsi 4 Tombol</div>
+          <p class="desc"><strong>SET</strong> pindah menu (Normal → Jam → J1 → J2 → Porsi). <strong>UP/DOWN</strong> ubah nilai/preset. <strong>FEED/OK</strong> beri pakan manual atau pindah kolom Jam/Menit.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">3. Perawatan Mudah</div>
+          <p class="desc">LCD I2C dan sensor HC-SR04 memakai soket agar mudah dilepas saat membersihkan debu pelet. Bagian dalam stoples dan seluncur cukup dilap kering berkala.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <strong>Smart Pet Feeder</strong> — Arduino Uno R3 | Kalibrasi Wadah: <span class="mono" style="color:#34d399;">16.0 cm</span> | Estimasi HPP: <span class="mono" style="color:#34d399;">Rp 209.000</span>
+    </div>
+  </footer>
+
+  <script>
+    const JARAK_KOSONG_CM = 16.0;
+    const JARAK_PENUH_CM = 3.0;
+    const PRESET_MS = [700, 1300, 2200];
+    const PRESET_TAG = ['CPT', 'SDG', 'LMB', 'CST'];
+    const PRESET_LABEL = ['CEPAT', 'SEDANG', 'LAMBAT', 'CUSTOM'];
+    const HPP = 209000;
+
+    let modePorsi = 1;
+    let customPorsiMs = 1500;
+    let jadwalJam = [7, 18];
+    let jadwalMenit = [0, 0];
+
+    let modeMenu = 0;
+    let editField = 0;
+    let tempJam = 0;
+    let tempMenit = 0;
+
+    let clockOffsetMs = 0;
+    let foodPercent = 70;
+    let servoOpen = false;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    let selectedPackage = 'Standard';
+    let selectedPrice = 325000;
+    const WA_NUMBER = '6282313975162'; // Format internasional dari 082313975162
+
+    function selectPackage(name) {
+      selectedPackage = name;
+      selectedPrice = name === 'Standard' ? 325000 : 385000;
+      document.getElementById('pkgStandard').classList.toggle('active', name === 'Standard');
+      document.getElementById('pkgCustom').classList.toggle('active', name !== 'Standard');
+      updateOrderSummary();
+    }
+
+    function updatePetEstimate() {
+      const pets = parseInt(document.getElementById('petCount').value, 10);
+      const freq = parseInt(document.getElementById('feedFreq').value, 10);
+      const totalFeedPerDay = pets * freq;
+      const capacityGrams = 800; // Estimasi kapasitas stoples 16 cm (±2L)
+      const gramsPerFeed = pets === 1 ? 55 : 50;
+      const days = Math.max(1, Math.round(capacityGrams / (totalFeedPerDay * gramsPerFeed)));
+
+      document.getElementById('refillDays').textContent = '±' + Math.max(1, days - 1) + '–' + (days + 1) + ' hari';
+      let rec = 'SEDANG (1.3s)';
+      if (pets === 1 && freq >= 3) rec = 'CEPAT (0.7s)';
+      else if (pets >= 3) rec = 'LAMBAT (2.2s)';
+      document.getElementById('recPreset').textContent = rec;
+      updateOrderSummary();
+    }
+
+    function updateOrderSummary() {
+      const j1 = pad2(jadwalJam[0]) + ':' + pad2(jadwalMenit[0]);
+      const j2 = pad2(jadwalJam[1]) + ':' + pad2(jadwalMenit[1]);
+      const presetText = PRESET_LABEL[modePorsi] + ' (' + getDurasiPorsiMs() + ' ms)';
+      const pets = document.getElementById('petCount').value;
+      const freq = document.getElementById('feedFreq').value;
+      const note = document.getElementById('orderNote').value.trim();
+
+      document.getElementById('sumPkg').textContent = selectedPackage + ' (' + formatRupiah(selectedPrice) + ')';
+      document.getElementById('sumJ1').textContent = j1;
+      document.getElementById('sumJ2').textContent = j2;
+      document.getElementById('sumPreset').textContent = presetText;
+      document.getElementById('sumPet').textContent = pets + ' ekor, ' + freq + 'x/hari';
+      document.getElementById('sumNote').textContent = note || '-';
+
+      const msg = [
+        'Halo, saya tertarik memesan Smart Pet Feeder:',
+        '- Paket: ' + selectedPackage + ' (' + formatRupiah(selectedPrice) + ')',
+        '- Jadwal 1: ' + j1,
+        '- Jadwal 2: ' + j2,
+        '- Mode Porsi: ' + presetText,
+        '- Anabul: ' + pets + ' ekor (' + freq + 'x makan/hari)',
+        note ? '- Catatan: ' + note : ''
+      ].filter(Boolean).join('\n');
+
+      document.getElementById('waOrderLink').href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg);
+    }
+
+    function toggleDosenSection() {
+      const box = document.getElementById('dosenContent');
+      const arrow = document.getElementById('dosenArrow');
+      const isHidden = box.classList.toggle('hidden');
+      arrow.textContent = isHidden ? 'Tampilkan ▾' : 'Sembunyikan ▴';
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = soundEnabled ? 'Buzzer: Aktif' : 'Buzzer: Muted';
+      if (soundEnabled) beep(50, 1900);
+    }
+
+    function logSerial(msg) {
+      const box = document.getElementById('serialLog');
+      const div = document.createElement('div');
+      div.textContent = msg;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearSerial() {
+      document.getElementById('serialLog').innerHTML = '';
+    }
+
+    function pad2(n) {
+      return n < 10 ? '0' + n : '' + n;
+    }
+
+    function getVirtualNow() {
+      return new Date(Date.now() + clockOffsetMs);
+    }
+
+    function getDurasiPorsiMs() {
+      return modePorsi < 3 ? PRESET_MS[modePorsi] : customPorsiMs;
+    }
+
+    function updateJarVisual() {
+      const distance = JARAK_KOSONG_CM - (foodPercent / 100) * (JARAK_KOSONG_CM - JARAK_PENUH_CM);
+      document.getElementById('sliderVal').textContent = foodPercent;
+      document.getElementById('sliderDist').textContent = distance.toFixed(1);
+      document.getElementById('svgJarakText').textContent = 'Jarak: ' + distance.toFixed(1) + ' cm';
+
+      const h = (foodPercent / 100) * 168;
+      const y = 256 - h;
+      const rect = document.getElementById('foodFillRect');
+      rect.setAttribute('y', y);
+      rect.setAttribute('height', h);
+      document.getElementById('pelletTexture').style.opacity = foodPercent > 12 ? '1' : '0';
+    }
+
+    function onSliderChange(val) {
+      foodPercent = parseInt(val, 10);
+      updateJarVisual();
+      updateLCD();
+    }
+
+    function refillFood() {
+      foodPercent = 100;
+      document.getElementById('foodSlider').value = 100;
+      updateJarVisual();
+      updateLCD();
+      beep(80, 2100);
+      logSerial('[SYS] Wadah diisi ulang ke 100% (3.0 cm)');
+    }
+
+    function spawnPellets() {
+      const container = document.getElementById('fallingPellets');
+      for (let i = 0; i < 8; i++) {
+        setTimeout(() => {
+          const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('cx', 214 + (Math.random() * 6 - 3));
+          dot.setAttribute('cy', 214 + (Math.random() * 8 - 4));
+          dot.setAttribute('r', 4);
+          dot.setAttribute('fill', '#f59e0b');
+          dot.setAttribute('class', 'pellet-fall');
+          container.appendChild(dot);
+          setTimeout(() => dot.remove(), 900);
+        }, i * 105);
+      }
+    }
+
+    function triggerFeed(labelLcd, labelSerial) {
+      if (servoOpen) return;
+      const durasiMs = getDurasiPorsiMs();
+      servoOpen = true;
+      beep(140, 1800);
+
+      document.getElementById('servoArm').classList.add('open');
+      const badge = document.getElementById('servoStateBadge');
+      badge.textContent = 'Katup: TERBUKA (90°)';
+      badge.className = 'badge badge-emerald';
+
+      document.getElementById('lcdLine0').textContent = ('BUKA ' + (durasiMs / 1000).toFixed(1) + 's').padEnd(16, ' ');
+      document.getElementById('lcdLine1').textContent = (labelLcd + ' FEED...').slice(0, 16).padEnd(16, ' ');
+
+      logSerial('[FEED] ' + labelSerial + ' | ' + durasiMs + ' ms');
+      if (foodPercent > 0) spawnPellets();
+
+      setTimeout(() => {
+        if (foodPercent > 0) {
+          foodPercent = Math.max(0, foodPercent - 5);
+          document.getElementById('foodSlider').value = foodPercent;
+          updateJarVisual();
+        }
+        document.getElementById('servoArm').classList.remove('open');
+        badge.textContent = 'Katup: TERTUTUP (0°)';
+        badge.className = 'badge';
+        servoOpen = false;
+        beep(90, 1600);
+        updateLCD();
+      }, durasiMs);
+    }
+
+    function pressButton(btn) {
+      if (servoOpen) return;
+
+      if (modeMenu === 0) {
+        if (btn === 'SET') {
+          beep(60);
+          const now = getVirtualNow();
+          modeMenu = 1;
+          editField = 0;
+          tempJam = now.getHours();
+          tempMenit = now.getMinutes();
+        } else if (btn === 'FEED') {
+          triggerFeed('MANUAL', 'MANUAL (BTN)');
+          return;
+        }
+      } else if (modeMenu >= 1 && modeMenu <= 3) {
+        if (btn === 'UP') {
+          beep(40);
+          if (editField === 0) tempJam = (tempJam + 1) % 24;
+          else tempMenit = (tempMenit + 1) % 60;
+        } else if (btn === 'DOWN') {
+          beep(40);
+          if (editField === 0) tempJam = (tempJam + 23) % 24;
+          else tempMenit = (tempMenit + 59) % 60;
+        } else if (btn === 'FEED') {
+          beep(55);
+          editField = editField === 0 ? 1 : 0;
+        } else if (btn === 'SET') {
+          beep(75);
+          if (modeMenu === 1) {
+            const now = getVirtualNow();
+            const target = new Date(now);
+            target.setHours(tempJam, tempMenit, 0, 0);
+            clockOffsetMs = target.getTime() - Date.now();
+            logSerial('RTC diset ke ' + pad2(tempJam) + ':' + pad2(tempMenit));
+          } else if (modeMenu === 2) {
+            jadwalJam[0] = tempJam; jadwalMenit[0] = tempMenit;
+            logSerial('Jadwal 1 diset ke ' + pad2(tempJam) + ':' + pad2(tempMenit));
+            updateOrderSummary();
+          } else if (modeMenu === 3) {
+            jadwalJam[1] = tempJam; jadwalMenit[1] = tempMenit;
+            logSerial('Jadwal 2 diset ke ' + pad2(tempJam) + ':' + pad2(tempMenit));
+            updateOrderSummary();
+          }
+          modeMenu++;
+          editField = 0;
+          if (modeMenu === 2) { tempJam = jadwalJam[0]; tempMenit = jadwalMenit[0]; }
+          else if (modeMenu === 3) { tempJam = jadwalJam[1]; tempMenit = jadwalMenit[1]; }
+        }
+      } else if (modeMenu === 4) {
+        if (btn === 'UP') {
+          beep(40);
+          modePorsi = (modePorsi + 1) % 4;
+        } else if (btn === 'DOWN') {
+          beep(40);
+          modePorsi = (modePorsi + 3) % 4;
+        } else if (btn === 'FEED' && modePorsi === 3) {
+          beep(55);
+          customPorsiMs += 200;
+          if (customPorsiMs > 4000) customPorsiMs = 600;
+        } else if (btn === 'SET') {
+          beep(90);
+          modeMenu = 0;
+          logSerial('[SYS] Preset porsi: ' + PRESET_LABEL[modePorsi] + ' (' + getDurasiPorsiMs() + ' ms)');
+          updateOrderSummary();
+        }
+      }
+      updateLCD();
+    }
+
+    function updateLCD() {
+      if (servoOpen) return;
+      const now = getVirtualNow();
+      const l0 = document.getElementById('lcdLine0');
+      const l1 = document.getElementById('lcdLine1');
+      const badge = document.getElementById('menuBadge');
+
+      if (modeMenu === 0) {
+        badge.textContent = 'MODE: NORMAL';
+        const pStr = foodPercent < 10 ? ' ' + foodPercent + '%' : (foodPercent < 100 ? foodPercent + '%' : '100');
+        l0.textContent = (pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds()) + '   ' + pStr).slice(0, 16);
+        l1.textContent = (PRESET_TAG[modePorsi] + ' 1:' + pad2(jadwalJam[0]) + ':' + pad2(jadwalMenit[0]) + ' 2:' + pad2(jadwalJam[1])).slice(0, 16);
+      } else if (modeMenu <= 3) {
+        const title = modeMenu === 1 ? '> JAM RTC' : (modeMenu === 2 ? '> JADWAL 1' : '> JADWAL 2');
+        badge.textContent = title.replace('> ', 'EDIT: ');
+        l0.textContent = title.padEnd(16, ' ');
+        const hMark = editField === 0 ? '>' : ' ';
+        const mMark = editField === 1 ? '>' : ' ';
+        l1.textContent = (hMark + pad2(tempJam) + ':' + mMark + pad2(tempMenit) + ' OK/SET').padEnd(16, ' ');
+      } else {
+        badge.textContent = 'EDIT: PORSI';
+        l0.textContent = ('PORSI ' + PRESET_LABEL[modePorsi]).padEnd(16, ' ');
+        const sec = (getDurasiPorsiMs() / 1000).toFixed(1);
+        l1.textContent = (modePorsi === 3 ? sec + 's OK:+0.2 SET' : sec + 's       SET').padEnd(16, ' ');
+      }
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + num.toLocaleString('id-ID');
+    }
+
+    function updateCalculator() {
+      const price = parseInt(document.getElementById('priceSlider').value, 10);
+      const qty = parseInt(document.getElementById('qtySlider').value, 10);
+      const profitPerUnit = price - HPP;
+      const roi = (profitPerUnit / HPP) * 100;
+      const monthlyRev = price * qty;
+      const monthlyProfit = profitPerUnit * qty;
+
+      document.getElementById('priceDisplay').textContent = formatRupiah(price);
+      document.getElementById('qtyDisplay').textContent = qty + ' unit';
+      document.getElementById('profitUnit').textContent = formatRupiah(profitPerUnit);
+      document.getElementById('marginPct').textContent = roi.toFixed(1) + '%';
+      document.getElementById('monthlyRev').textContent = formatRupiah(monthlyRev);
+      document.getElementById('monthlyProfit').textContent = formatRupiah(monthlyProfit);
+    }
+
+    window.onload = function () {
+      updateJarVisual();
+      updateLCD();
+      updateCalculator();
+      updatePetEstimate();
+      updateOrderSummary();
+      setInterval(updateLCD, 1000);
+    };
+  </script>
+</body>
+</html>
